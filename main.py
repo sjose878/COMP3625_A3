@@ -23,13 +23,16 @@ weights = pd.DataFrame(index=['up', 'down', 'left', 'right'],
 # learning parameters
 gamma = 0.9
 alpha = 0.1
-epsilon = 0.1 # Do a random action randomly
+epsilon = 0.1 # Chance to choose a random action instead.
+steps = 5000
+
+# Where data is saved for plot.
 all_reward = []
 num_steps = []
 
 rng = np.random.default_rng()
 
-for step in range(5000):
+for step in range(steps):
     feature_vector = []
     action_utilities = []
     features = world.get_current_state()
@@ -62,9 +65,6 @@ for step in range(5000):
     weights.loc[action] += alpha * rpe * feature_vector
 
     #world.render()
-
-# As in task 1, visualize the agent navigating the world after it has finished learning. 
-# Why can this agent handle the re-randomizing world better than the Q-learning agent from task 1?
 
 plt.plot(num_steps, np.cumsum(all_reward))
 
