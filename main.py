@@ -8,11 +8,7 @@ import matplotlib.pyplot as plt
 Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
 
 :param solution: an array given by GA to maximize fitness (reward)
-What does solution array look like?
-solution = [gamma, alpha, epsilon]? len = 3
-OR
-solution = [weight1 + weight2 + ... + bias]? len = 13
-Both? [gamma, alpha, epsilon, w1, w2, ... + b] len = 16
+[gamma, alpha, epsilon, w1, w2, ... + b] len = 16
 """
 def functionApproximation(solution):
     # create a matrix of weights for each feature and action
@@ -89,7 +85,7 @@ def fitness_func(ga_instance, solution, solution_idx):
     # Note: GA maximizes fitness
     return reward
 
-# "MAIN" FUNCTION
+# "MAIN FUNCTION"
 
 rng = np.random.default_rng()
 
