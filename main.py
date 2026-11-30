@@ -6,8 +6,17 @@ import matplotlib.pyplot as plt
 
 rng = np.random.default_rng()
 
-# Fitness function for genetic algorhithm
-def fitness_func():
+"""
+Fitness function for genetic algorhithm
+
+:param ga_instance: a reference to the GA object - this param is just to comply with PyGad's required function signature; you wont need it
+:param solution: the candidate solution to measure fitness for:
+:param solution_idx: the index of this solution within the bigger population. You won't need to use this either.
+:return: the solution's fitness score
+"""
+def fitness_func(ga_instance, solution, solution_idx):
+    # Compare an agents reward (solution) to optimal reward?
+    # How to define optimal reward?
     return
 
 
@@ -38,61 +47,71 @@ ga_instance = pygad.GA(num_generations=200,
 
 # Write an agent that uses function approximation to solve this world
 
-# create a matrix of weights for each feature and action
-weights = pd.DataFrame(index=['up', 'down', 'left', 'right'], 
-                       columns=list(features.keys()) + [ 'bias'], 
-                       data=np.random.random(size=(4, len(features)+1))
-                       )
-
-# learning parameters
-gamma = 0.9
-alpha = 0.1
-epsilon = 0.1 # Chance to choose a random action instead.
-steps = 5000
-
-# Where data is saved for plot.
-#all_reward = []
-#num_steps = []
-
-for step in range(steps):
-    feature_vector = []
-    action_utilities = []
-    features = world.get_current_state()
-
-    feature_vector = np.array(list(features.values()) + [1]) # + 1 for the bias column
-    # dot product the weights matrix with vector of features.
-    action_utilities = weights.dot(feature_vector)
-
-    # e-greedy algorhithm
-    if (epsilon > rng.random()):
-        action = rng.choice(weights.index)
-    else:
-        # choose action. The action with the highest utiltity calculated with a linear model.
-        action = action_utilities.idxmax()
-
-    # Take the action and get info on new state
-    new_features, reward = world.step(action)
-
-    # For plotting
-    #all_reward.append(reward)
-    #num_steps.append(step)
-    
-    new_feature_vector = np.array(list(new_features.values()) + [1])
-
-    # update weights
-    best_Q_new_features = weights.dot(new_feature_vector).max()
-    Q_for_executed_action = action_utilities[action]
-    rpe = (reward + gamma * best_Q_new_features) - Q_for_executed_action
-    # Tune weights to minimize square-RPE
-    weights.loc[action] += alpha * rpe * feature_vector
-
-    #world.render()
-
 """
-plt.plot(num_steps, np.cumsum(all_reward))
+Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
 
-plt.xlabel("# of steps")
-plt.ylabel("reward")
-
-plt.show()
+What does a solution array look like?
+solution = [gamma, alpha, epsilon]?
+OR
+solution = [weight1 + weight2 + ... + bias]?
+Both?
 """
+def functionApproximation():
+    # create a matrix of weights for each feature and action
+    weights = pd.DataFrame(index=['up', 'down', 'left', 'right'], 
+                        columns=list(features.keys()) + [ 'bias'], 
+                        data=np.random.random(size=(4, len(features)+1))
+                        )
+
+    # learning parameters
+    gamma = 0.9
+    alpha = 0.1
+    epsilon = 0.1 # Chance to choose a random action instead.
+    steps = 5000
+
+    # Where data is saved for plot.
+    #all_reward = []
+    #num_steps = []
+
+    for step in range(steps):
+        feature_vector = []
+        action_utilities = []
+        features = world.get_current_state()
+
+        feature_vector = np.array(list(features.values()) + [1]) # + 1 for the bias column
+        # dot product the weights matrix with vector of features.
+        action_utilities = weights.dot(feature_vector)
+
+        # e-greedy algorhithm
+        if (epsilon > rng.random()):
+            action = rng.choice(weights.index)
+        else:
+            # choose action. The action with the highest utiltity calculated with a linear model.
+            action = action_utilities.idxmax()
+
+        # Take the action and get info on new state
+        new_features, reward = world.step(action)
+
+        # For plotting
+        #all_reward.append(reward)
+        #num_steps.append(step)
+        
+        new_feature_vector = np.array(list(new_features.values()) + [1])
+
+        # update weights
+        best_Q_new_features = weights.dot(new_feature_vector).max()
+        Q_for_executed_action = action_utilities[action]
+        rpe = (reward + gamma * best_Q_new_features) - Q_for_executed_action
+        # Tune weights to minimize square-RPE
+        weights.loc[action] += alpha * rpe * feature_vector
+
+        #world.render()
+
+    """
+    plt.plot(num_steps, np.cumsum(all_reward))
+
+    plt.xlabel("# of steps")
+    plt.ylabel("reward")
+
+    plt.show()
+    """
