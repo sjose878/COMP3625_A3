@@ -51,8 +51,8 @@ epsilon = 0.1 # Chance to choose a random action instead.
 steps = 5000
 
 # Where data is saved for plot.
-all_reward = []
-num_steps = []
+#all_reward = []
+#num_steps = []
 
 for step in range(steps):
     feature_vector = []
@@ -74,8 +74,8 @@ for step in range(steps):
     new_features, reward = world.step(action)
 
     # For plotting
-    all_reward.append(reward)
-    num_steps.append(step)
+    #all_reward.append(reward)
+    #num_steps.append(step)
     
     new_feature_vector = np.array(list(new_features.values()) + [1])
 
@@ -88,9 +88,11 @@ for step in range(steps):
 
     #world.render()
 
+"""
 plt.plot(num_steps, np.cumsum(all_reward))
 
 plt.xlabel("# of steps")
 plt.ylabel("reward")
 
 plt.show()
+"""
