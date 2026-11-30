@@ -4,66 +4,24 @@ import pandas as pd
 import pygad
 import matplotlib.pyplot as plt
 
-rng = np.random.default_rng()
-
-"""
-Fitness function for genetic algorhithm
-
-:param ga_instance: a reference to the GA object - this param is just to comply with PyGad's required function signature; you wont need it
-:param solution: the candidate solution to measure fitness for:
-:param solution_idx: the index of this solution within the bigger population. You won't need to use this either.
-:return: the solution's fitness score
-"""
-def fitness_func(ga_instance, solution, solution_idx):
-    # Compare an agents reward (solution) to optimal reward?
-    # How to define optimal reward?
-    return
-
-
-# instantiate the gridworld object
-world = GridWorld(size=5, 
-                  state_includes_location=False, 
-                  state_includes_sensory=True,  # this agent has features describing the state
-                  randomize_each_trial=False,
-                  wall_probability=0.1
-                  )
-features = world.reset()
-
-# instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=200,
-                       num_parents_mating= 10,
-                       fitness_func=fitness_func,
-                       sol_per_pop=100,
-                       num_genes=IDK,
-                       init_range_low=-4,
-                       init_range_high=5,
-                       parent_selection_type='rws',
-                       crossover_type=IDK,
-                       mutation_type='random',
-                       mutation_by_replacement=True,
-                       random_mutation_min_val=-1,
-                       random_mutation_max_val=1,
-                       mutation_percent_genes=20)
-
-# Write an agent that uses function approximation to solve this world
-
 """
 Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
 
-What does a solution array look like?
-solution = [gamma, alpha, epsilon]?
+:param solution: an array given by GA to maximize fitness (reward)
+What does solution array look like?
+solution = [gamma, alpha, epsilon]? len = 3
 OR
-solution = [weight1 + weight2 + ... + bias]?
-Both?
+solution = [weight1 + weight2 + ... + bias]? len = 13
+Both? [gamma, alpha, epsilon, w1, w2, ... + b] len = 16
 """
-def functionApproximation():
+def functionApproximation(solution):
     # create a matrix of weights for each feature and action
     weights = pd.DataFrame(index=['up', 'down', 'left', 'right'], 
                         columns=list(features.keys()) + [ 'bias'], 
                         data=np.random.random(size=(4, len(features)+1))
                         )
 
-    # learning parameters
+    # learning parameters 
     gamma = 0.9
     alpha = 0.1
     epsilon = 0.1 # Chance to choose a random action instead.
@@ -107,11 +65,57 @@ def functionApproximation():
 
         #world.render()
 
-    """
-    plt.plot(num_steps, np.cumsum(all_reward))
+        """
+        plt.plot(num_steps, np.cumsum(all_reward))
 
-    plt.xlabel("# of steps")
-    plt.ylabel("reward")
+        plt.xlabel("# of steps")
+        plt.ylabel("reward")
 
-    plt.show()
-    """
+        plt.show()
+        """
+        
+"""
+Fitness function for genetic algorhithm
+
+:param ga_instance: a reference to the GA object - this param is just to comply with PyGad's required function signature; you wont need it
+:param solution: the candidate solution to measure fitness for:
+:param solution_idx: the index of this solution within the bigger population. You won't need to use this either.
+:return: the solution's fitness score
+"""
+def fitness_func(ga_instance, solution, solution_idx):
+    # reward = fitness
+    reward = functionApproximation(solution)
+
+    # Note: GA maximizes fitness
+    return reward
+
+# "MAIN" FUNCTION
+
+rng = np.random.default_rng()
+
+# instantiate the gridworld object
+world = GridWorld(size=5, 
+                  state_includes_location=False, 
+                  state_includes_sensory=True,  # this agent has features describing the state
+                  randomize_each_trial=False,
+                  wall_probability=0.1
+                  )
+features = world.reset()
+
+# instantiate the PyGad GA object
+ga_instance = pygad.GA(num_generations=200,
+                       num_parents_mating= 10,
+                       fitness_func=fitness_func,
+                       sol_per_pop=100,
+                       num_genes=LENGTH OF SOLUTION ARRAY,
+                       init_range_low=-4,
+                       init_range_high=5,
+                       parent_selection_type='rws',
+                       crossover_type=IDK,
+                       mutation_type='random',
+                       mutation_by_replacement=True,
+                       random_mutation_min_val=-1,
+                       random_mutation_max_val=1,
+                       mutation_percent_genes=20)
+
+
