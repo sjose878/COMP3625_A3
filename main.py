@@ -1,7 +1,15 @@
 from gridworld import GridWorld
 import numpy as np
 import pandas as pd
+import pygad
 import matplotlib.pyplot as plt
+
+rng = np.random.default_rng()
+
+# Fitness function for genetic algorhithm
+def fitness_func():
+    return
+
 
 # instantiate the gridworld object
 world = GridWorld(size=5, 
@@ -11,6 +19,9 @@ world = GridWorld(size=5,
                   wall_probability=0.1
                   )
 features = world.reset()
+
+# instantiate the PyGad GA object
+ga_instance = pygad.GA()
 
 # Write an agent that uses function approximation to solve this world
 
@@ -29,8 +40,6 @@ steps = 5000
 # Where data is saved for plot.
 all_reward = []
 num_steps = []
-
-rng = np.random.default_rng()
 
 for step in range(steps):
     feature_vector = []
