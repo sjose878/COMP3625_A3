@@ -21,7 +21,20 @@ world = GridWorld(size=5,
 features = world.reset()
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA()
+ga_instance = pygad.GA(num_generations=200,
+                       num_parents_mating= 10,
+                       fitness_func=fitness_func,
+                       sol_per_pop=100,
+                       num_genes=IDK,
+                       init_range_low=-4,
+                       init_range_high=5,
+                       parent_selection_type='rws',
+                       crossover_type=IDK,
+                       mutation_type='random',
+                       mutation_by_replacement=True,
+                       random_mutation_min_val=-1,
+                       random_mutation_max_val=1,
+                       mutation_percent_genes=20)
 
 # Write an agent that uses function approximation to solve this world
 
