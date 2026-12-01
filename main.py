@@ -5,7 +5,7 @@ import pygad
 import matplotlib.pyplot as plt
 
 # number of times an agent is put into GridWorld during training.
-EPOCHS = 2000
+EPOCHS = 1000
 
 """
 Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
@@ -66,18 +66,18 @@ def functionApproximation(solution, render):
 
         # Take the action and get info on new state
         new_features, reward = world.step(action)
-
-        
         all_reward.append(reward)
+
         # For plotting
         if (render):
-            epoch_count.append(epoch) # Save computation time if not rendering
+            epoch_count.append(epoch) # Save computer memory if not rendering
         
         new_feature_vector = np.array(list(new_features.values()) + [1])
 
         # update weights
         best_Q_new_features = weights.dot(new_feature_vector).max()
         Q_for_executed_action = action_utilities[action]
+        # Reward prediction error = experienced value - estimated value
         rpe = (reward + gamma * best_Q_new_features) - Q_for_executed_action
         # Tune weights to minimize square-RPE
         weights.loc[action] += alpha * rpe * feature_vector
@@ -133,7 +133,7 @@ ga_instance = pygad.GA(num_generations=5,
                             [{'low': -1, 'high': 1}] * 52 + # limit range of genes/mutations
                             [
                                 {'low': 0.8, 'high': 0.99}, # gamma
-                                {'low': 0.001, 'high': 0.1}, # alpha
+                                {'low': 0.001, 'high': 0.2}, # alpha
                                 {'low': 0.0, 'high': 1.0} # epsilon
                             ]
                         )
