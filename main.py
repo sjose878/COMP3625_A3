@@ -11,7 +11,7 @@ EPOCHS = 1000
 Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
 
 :param solution: an array given by GA representing the agent's chromosome
-    Chromosome is the weights + bias of a linear model (policy) and learning parameters (policy)
+    Chromosome is the weights + bias of a linear model (policy) and learning parameters (hardware)
     [[weights + bias for up], [weights + bias for down], [weights + bias for left], [weights + bias for right], gamma, alpha, epsilon ] 
     solution length = (4*13) + 3 = 55
 :param render: If set to true, renders visuals of the agent in GridWorld. Does not render if set to false.
@@ -24,11 +24,12 @@ def functionApproximation(solution, render):
     linear_model = solution[0:52].reshape(4,13)
 
     # instantiate the gridworld object
-    world = GridWorld(size=5, 
+    world = GridWorld(size=6, 
                   state_includes_location=False, 
                   state_includes_sensory=True,  # this agent has features describing the state
                   randomize_each_trial=False,
-                  wall_probability=0.1
+                  wall_probability=0.2,
+                  hazard_probability=0.1
                   )
     features = world.reset()
 
@@ -118,15 +119,16 @@ def generationPrintWeights(ga_instance):
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
     weights = solution[0:52].reshape(4,13)
 
-    print(f'Generation: {ga_instance.generations_completed}\n Fitness: {solution_fitness}\n')
+    print(f'Generation: {ga_instance.generations_completed}\n Fitness: {solution_fitness}')
     print(f'Weights')
     print(f'goal_up (up): {weights[0][2]}, hazard_up (up): {weights[0][1]}, goal_down (down): {weights[1][8]}, hazard_down (down): {weights[1][7]}, goal_left (left): {weights[2][11]}, hazard_left (left): {weights[2][10]}, goal_right (right): {weights[3][5]}, hazard_right (right): {weights[3][4]}')
+    print(f'\n')
 
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=30,
+ga_instance = pygad.GA(num_generations=5,
                        num_parents_mating= 5,
                        fitness_func=fitness_func,
                        sol_per_pop=10,
