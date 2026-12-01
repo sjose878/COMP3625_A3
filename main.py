@@ -5,15 +5,14 @@ import pygad
 import matplotlib.pyplot as plt
 
 # number of times an agent is put into GridWorld during training.
-STEPS = 1000
-
+EPOCHS = 2000
 
 """
 Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
 
-:param solution: an array given by GA to maximize fitness (reward)
-    Genome is learning parameters and the weights + bias of a linear model.
-    [[weights + bias for up], [weights + bias for right], [weights + bias for down], [weights + bias for laft], gamma, alpha, epsilon ] 
+:param solution: an array given by GA representing the agent's chromosome
+    Chromosome is the weights + bias of a linear model (policy) and learning parameters (policy)
+    [[weights + bias for up], [weights + bias for down], [weights + bias for left], [weights + bias for right], gamma, alpha, epsilon ] 
     solution length = (4*13) + 3 = 55
 :param render: If set to true, renders visuals of the agent in GridWorld. Does not render if set to false.
 
@@ -35,7 +34,7 @@ def functionApproximation(solution, render):
 
     # create a matrix of weights for each feature and action
     weights = pd.DataFrame(index=['up', 'down', 'left', 'right'], 
-                        columns=list(features.keys()) + [ 'bias'], 
+                        columns=list(features.keys()) + ['bias'], 
                         data=np.array(linear_model)
                         )
 
@@ -43,13 +42,13 @@ def functionApproximation(solution, render):
     gamma = learning_params[0]
     alpha = learning_params[1]
     epsilon = learning_params[2] # Chance to choose a random action instead.
-    steps = STEPS
+    epochs = EPOCHS
 
-    # Where data is saved for plot.
     all_reward = []
-    #num_steps = []
+    # Where data is saved for plot.
+    epoch_count = []
 
-    for step in range(steps):
+    for epoch in range(epochs):
         feature_vector = []
         action_utilities = []
         features = world.get_current_state()
@@ -71,7 +70,8 @@ def functionApproximation(solution, render):
         
         all_reward.append(reward)
         # For plotting
-        #num_steps.append(step) 
+        if (render):
+            epoch_count.append(epoch) # Save computation time if not rendering
         
         new_feature_vector = np.array(list(new_features.values()) + [1])
 
@@ -82,22 +82,17 @@ def functionApproximation(solution, render):
         # Tune weights to minimize square-RPE
         weights.loc[action] += alpha * rpe * feature_vector
 
-        # temp fix: get rid of NaN values
-        #if not np.isfinite(weights.to_numpy()).all():
-        #    return -1000000
-
         # View the agent late into its life
-        if (render and step > (STEPS * 0.95)):
+        if (render and epoch > (EPOCHS * 0.90)):
             world.render()
-
-    """
-    plt.plot(num_steps, np.cumsum(all_reward))
-
-    plt.xlabel("# of steps")
-    plt.ylabel("reward")
-
-    plt.show()
-    """
+    # Visualize agent getting better at navigating
+    if (render):
+        plt.figure(figsize=(10, 6))
+        plt.plot(epoch_count, np.cumsum(all_reward))
+        plt.xlabel("# of epochs")
+        plt.ylabel("reward")
+        plt.show()
+    
     return np.sum(all_reward)
 
        
@@ -106,23 +101,18 @@ def functionApproximation(solution, render):
 Fitness function for genetic algorhithm
 
 :param ga_instance: a reference to the GA object - this param is just to comply with PyGad's required function signature; you wont need it
-:param solution: the candidate solution to measure fitness for:
+:param solution: the candidate solution to measure fitness for: linear models and learning parameters
 :param solution_idx: the index of this solution within the bigger population. You won't need to use this either.
 :return: the solution's fitness score
 """
 def fitness_func(ga_instance, solution, solution_idx):
-    # reward = fitness
+    # reward is fitness
     reward = functionApproximation(solution, render=False)
-
     # Note: GA maximizes fitness
-    #print(f'reward: {reward}')
     return reward
 
 # "MAIN FUNCTION"
-
 rng = np.random.default_rng()
-
-
 
 # instantiate the PyGad GA object
 ga_instance = pygad.GA(num_generations=5,
