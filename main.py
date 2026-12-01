@@ -82,7 +82,12 @@ def functionApproximation(solution, render):
         # Tune weights to minimize square-RPE
         weights.loc[action] += alpha * rpe * feature_vector
 
-        if (render):
+        # temp fix: get rid of NaN values
+        #if not np.isfinite(weights.to_numpy()).all():
+        #    return -1000000
+
+        # View the agent late into its life
+        if (render and steps > (STEPS * 0.95)):
             world.render()
 
     """
@@ -93,7 +98,7 @@ def functionApproximation(solution, render):
 
     plt.show()
     """
-    return np.cumsum(all_reward)
+    return np.sum(all_reward)
 
        
         
@@ -110,7 +115,7 @@ def fitness_func(ga_instance, solution, solution_idx):
     reward = functionApproximation(solution, render=False)
 
     # Note: GA maximizes fitness
-    print(f'reward: {reward}')
+    #print(f'reward: {reward}')
     return reward
 
 # "MAIN FUNCTION"
@@ -120,25 +125,38 @@ rng = np.random.default_rng()
 
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=100,
-                       num_parents_mating= 10,
+ga_instance = pygad.GA(num_generations=5,
+                       num_parents_mating= 5,
                        fitness_func=fitness_func,
-                       sol_per_pop=25,
+                       sol_per_pop=10,
                        num_genes= 55, # Length of solution array
-                       init_range_low=-4,
-                       init_range_high=5,
+                       init_range_low=-0,
+                       init_range_high=1,
                        parent_selection_type='rws',
                        crossover_type='uniform',
                        mutation_type='random',
                        mutation_by_replacement=True,
                        random_mutation_min_val=-1,
                        random_mutation_max_val=1,
-                       mutation_percent_genes=20)
+                       mutation_percent_genes=20,
+                       gene_space = (
+                            [{'low': -1, 'high': 1}] * 52 + # limit range of genes/mutations
+                            [
+                                {'low': 0.8, 'high': 0.99}, # gamma
+                                {'low': 0.001, 'high': 0.1}, # alpha
+                                {'low': 0.0, 'high': 1.0} # epsilon
+                            ]
+                        )
+                       )
 
 ga_instance.run()
-solution, solution_fitness, solution_idx = ga_instance.best_solution()
+final_solution, final_solution_fitness, final_solution_idx = ga_instance.best_solution()
+final_gamma, final_alpha, final_epsilon = final_solution[-3:]
+print(final_solution)
+print(f'gamma:{final_gamma}')
+print(f'alpha:{final_alpha}')
+print(f'epsilon:{final_epsilon}')
+print(f'Final fitness:{final_solution_fitness}')
 
-print(solution)
-print(solution_fitness)
-
-final = functionApproximation(solution, render=True)
+# See how the ultimate lifeform performs.
+functionApproximation(final_solution, render=True)
