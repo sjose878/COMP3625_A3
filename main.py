@@ -4,27 +4,38 @@ import pandas as pd
 import pygad
 import matplotlib.pyplot as plt
 
+# number of times an agent is put into GridWorld during training.
+STEPS = 1000
+
 """
 Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
 
 :param solution: an array given by GA to maximize fitness (reward)
+Genome is learning parameters and the weights + bias of a linear model.
 [gamma, alpha, epsilon, w1, w2, ... + b] len = 16
+
+:return culmulative reward: the reward the agent is able to achieve through its lifetime.
 """
 def functionApproximation(solution):
+
+    learning_params = solution[0:4]
+    # weights and bias
+    linear_model = solution[4:]
+
     # create a matrix of weights for each feature and action
     weights = pd.DataFrame(index=['up', 'down', 'left', 'right'], 
                         columns=list(features.keys()) + [ 'bias'], 
-                        data=np.random.random(size=(4, len(features)+1))
+                        data=np.array(linear_model)
                         )
 
     # learning parameters 
-    gamma = 0.9
-    alpha = 0.1
-    epsilon = 0.1 # Chance to choose a random action instead.
-    steps = 5000
+    gamma = learning_params[0]
+    alpha = learning_params[1]
+    epsilon = learning_params[2] # Chance to choose a random action instead.
+    steps = STEPS
 
     # Where data is saved for plot.
-    #all_reward = []
+    all_reward = []
     #num_steps = []
 
     for step in range(steps):
@@ -46,9 +57,10 @@ def functionApproximation(solution):
         # Take the action and get info on new state
         new_features, reward = world.step(action)
 
+        
+        all_reward.append(reward)
         # For plotting
-        #all_reward.append(reward)
-        #num_steps.append(step)
+        #num_steps.append(step) 
         
         new_feature_vector = np.array(list(new_features.values()) + [1])
 
@@ -61,14 +73,18 @@ def functionApproximation(solution):
 
         #world.render()
 
-        """
-        plt.plot(num_steps, np.cumsum(all_reward))
+    """
+    plt.plot(num_steps, np.cumsum(all_reward))
 
-        plt.xlabel("# of steps")
-        plt.ylabel("reward")
+    plt.xlabel("# of steps")
+    plt.ylabel("reward")
 
-        plt.show()
-        """
+    plt.show()
+    """
+    
+    return np.cumsum(all_reward)
+
+       
         
 """
 Fitness function for genetic algorhithm
@@ -103,11 +119,11 @@ ga_instance = pygad.GA(num_generations=200,
                        num_parents_mating= 10,
                        fitness_func=fitness_func,
                        sol_per_pop=100,
-                       num_genes=LENGTH OF SOLUTION ARRAY,
+                       num_genes= 16, # Length of solution array
                        init_range_low=-4,
                        init_range_high=5,
                        parent_selection_type='rws',
-                       crossover_type=IDK,
+                       crossover_type='uniform',
                        mutation_type='random',
                        mutation_by_replacement=True,
                        random_mutation_min_val=-1,
