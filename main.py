@@ -92,7 +92,7 @@ def functionApproximation(solution, render):
         plt.xlabel("# of epochs")
         plt.ylabel("reward")
         plt.show()
-    
+
     return np.sum(all_reward)
 
        
@@ -111,11 +111,22 @@ def fitness_func(ga_instance, solution, solution_idx):
     # Note: GA maximizes fitness
     return reward
 
+"""
+For each generation, print the current best solution weights for the actions
+"""
+def generationPrintWeights(ga_instance):
+    solution, solution_fitness, solution_idx = ga_instance.best_solution()
+    weights = solution[0:52].reshape(4,13)
+
+    print(f'Generation: {ga_instance.generations_completed}\n Fitness: {solution_fitness}\n')
+    print(f'Weights')
+    print(f'goal_up (up): {weights[0][2]}, hazard_up (up): {weights[0][1]}, goal_down (down): {weights[1][8]}, hazard_down (down): {weights[1][7]}, goal_left (left): {weights[2][11]}, hazard_left (left): {weights[2][10]}, goal_right (right): {weights[3][5]}, hazard_right (right): {weights[3][4]}')
+
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=5,
+ga_instance = pygad.GA(num_generations=30,
                        num_parents_mating= 5,
                        fitness_func=fitness_func,
                        sol_per_pop=10,
@@ -129,6 +140,7 @@ ga_instance = pygad.GA(num_generations=5,
                        random_mutation_min_val=-1,
                        random_mutation_max_val=1,
                        mutation_percent_genes=20,
+                       on_generation=generationPrintWeights,
                        gene_space = (
                             [{'low': -1, 'high': 1}] * 52 + # limit range of genes/mutations
                             [
@@ -142,7 +154,7 @@ ga_instance = pygad.GA(num_generations=5,
 ga_instance.run()
 final_solution, final_solution_fitness, final_solution_idx = ga_instance.best_solution()
 final_gamma, final_alpha, final_epsilon = final_solution[-3:]
-print(final_solution)
+print(f'Final solution: {final_solution}')
 print(f'gamma:{final_gamma}')
 print(f'alpha:{final_alpha}')
 print(f'epsilon:{final_epsilon}')
