@@ -17,7 +17,7 @@ Create a function approximation agent, test the agent in GridWorld, record the r
     solution length = (4*13) + 3 = 55
 :param render: If set to true, renders visuals of the agent in GridWorld. Does not render if set to false.
 
-:return culmulative reward: the reward the agent is able to achieve through its lifetime.
+:return sum reward: the reward the agent is able to achieve through its lifetime.
 """
 def functionApproximation(solution, render):
     learning_params = solution[-3:]
@@ -87,7 +87,7 @@ def functionApproximation(solution, render):
         #    return -1000000
 
         # View the agent late into its life
-        if (render and steps > (STEPS * 0.95)):
+        if (render and step > (STEPS * 0.95)):
             world.render()
 
     """
