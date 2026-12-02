@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 EPOCHS = 1000
 
 # GA variables
-NUM_GENERATIONS = 5 
+NUM_GENERATIONS = 100 
 NUM_PARENTS_MATING = 5
 #fitness_func=fitness_func,
 SOL_PER_POP= 10
@@ -179,7 +179,6 @@ Save the best fitness per generation. This is for plotting fitness vs generation
 def record_gen_fitness_learning(ga_instance):
     print(f'GA + Learning generation: {ga_instance.generations_completed}')
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
-    learning_gen_count.append(ga_instance.generations_completed)
     learning_fitness.append(solution_fitness)
     # also get mean fitness?
 
@@ -189,17 +188,15 @@ Save the best fitness per generation. This is for plotting fitness vs generation
 def record_gen_fitness_no_learning(ga_instance):
     print(f'Only GA generation: {ga_instance.generations_completed}')
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
-    no_learning_gen_count.append(ga_instance.generations_completed)
     no_learning_fitness.append(solution_fitness)
     # also get mean fitness?
 
 # "MAIN FUNCTION"
+print("running experiment...")
 rng = np.random.default_rng()
 
 # For plotting learning GA's fitness vs gen count
-learning_gen_count = []
 learning_fitness = []
-no_learning_gen_count = []
 no_learning_fitness = []
 
 # instantiate the PyGad GA objects
@@ -243,7 +240,7 @@ learning_gamma, learning_alpha, learning_epsilon = learning_solution[-3:]
 print("GA + Learning finished running")
 
 ga_no_learning.run()
-no_learning_solution, no_learning_solution_fitness, no_learning_solution_idx = ga_learning.best_solution()
+no_learning_solution, no_learning_solution_fitness, no_learning_solution_idx = ga_no_learning.best_solution()
 no_learning_gamma, no_learning_alpha, no_learning_epsilon = no_learning_solution[-3:]
 
 print("GA + Learning")
@@ -262,9 +259,9 @@ print(f'fitness:{no_learning_solution_fitness}')
 
 # Plot best fitness vs generation count
 plt.figure(figsize=(10, 6))
-plt.plot(learning_gen_count, np.cumsum(learning_fitness),
+plt.plot(range(NUM_GENERATIONS), np.cumsum(learning_fitness),
          label='GA + learning', color="red")
-plt.plot(no_learning_gen_count, np.cumsum(no_learning_fitness),
+plt.plot(range(NUM_GENERATIONS), np.cumsum(no_learning_fitness),
          label='GA alone', color='blue')
 plt.xlabel("# of generations")
 plt.ylabel("fitness")
