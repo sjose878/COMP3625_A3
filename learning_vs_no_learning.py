@@ -10,6 +10,30 @@ import matplotlib.pyplot as plt
 # number of times an agent is put into GridWorld during training.
 EPOCHS = 1000
 
+# GA variables
+NUM_GENERATIONS = 5 
+NUM_PARENTS_MATING = 5
+#fitness_func=fitness_func,
+SOL_PER_POP= 10
+NUM_GENES= 55 # Length of solution array
+PARENT_SELECTION_TYPE = 'rws'
+CROSSOVER_TYPE = 'uniform'
+MUTATION_TYPE = 'random'
+MUTATION_BY_REPLACEMENT = True
+RANDOM_MUTATION_MIN_VAL = -1
+RANDOM_MUTATION_MAX_VAL = 1
+MUTATATION_PERCENT_GENES=20,
+#on_generation=gen_print_weights,
+GENE_SPACE = (
+    [{'low': -1, 'high': 1}] * 52 + # limit range of genes/mutations
+    [
+        {'low': 0.8, 'high': 0.99}, # gamma
+        {'low': 0.001, 'high': 0.2}, # alpha
+        {'low': 0.0, 'high': 1.0} # epsilon
+    ]
+)
+
+
 """
 Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
 
@@ -139,8 +163,6 @@ ga_instance = pygad.GA(num_generations=5,
                        fitness_func=fitness_func,
                        sol_per_pop=10,
                        num_genes= 55, # Length of solution array
-                       init_range_low=-0,
-                       init_range_high=1,
                        parent_selection_type='rws',
                        crossover_type='uniform',
                        mutation_type='random',
