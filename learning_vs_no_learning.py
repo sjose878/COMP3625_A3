@@ -22,7 +22,7 @@ MUTATION_TYPE = 'random'
 MUTATION_BY_REPLACEMENT = True
 RANDOM_MUTATION_MIN_VAL = -1
 RANDOM_MUTATION_MAX_VAL = 1
-MUTATATION_PERCENT_GENES=20,
+MUTATATION_PERCENT_GENES= 20
 #on_generation=gen_print_weights,
 GENE_SPACE = (
     [{'low': -1, 'high': 1}] * 52 + # limit range of genes/mutations
@@ -32,7 +32,6 @@ GENE_SPACE = (
         {'low': 0.0, 'high': 1.0} # epsilon
     ]
 )
-
 
 """
 Create a function approximation agent, test the agent in GridWorld, record the reward it gained.
@@ -143,6 +142,13 @@ def fitness_func(ga_instance, solution, solution_idx):
     return reward
 
 """
+Wrapper function for GA on_generation
+"""
+def on_gen(ga_intance):
+    record_gen_fitness(ga_intance)
+    gen_print_weights(ga_intance)
+
+"""
 For each generation, print the current best solution weights for the actions
 """
 def gen_print_weights(ga_instance):
@@ -154,31 +160,36 @@ def gen_print_weights(ga_instance):
     print(f'goal_up (up): {weights[0][2]}, hazard_up (up): {weights[0][1]}, goal_down (down): {weights[1][8]}, hazard_down (down): {weights[1][7]}, goal_left (left): {weights[2][11]}, hazard_left (left): {weights[2][10]}, goal_right (right): {weights[3][5]}, hazard_right (right): {weights[3][4]}')
     print(f'\n')
 
+"""
+Save the best fitness per generation. This is for plotting fitness vs generation.
+"""
+def record_gen_fitness(ga_instance):
+    solution, solution_fitness, solution_idx = ga_instance.best_solution()
+    learning_gen_count.append(ga_instance.generations_completed)
+    learning_fitness.append(solution_fitness)
+
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
 
+# For plotting learning GA's fitness vs gen count
+learning_gen_count = []
+learning_fitness = []
+
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=5,
-                       num_parents_mating= 5,
+ga_instance = pygad.GA(num_generations=NUM_GENERATIONS,
+                       num_parents_mating=NUM_PARENTS_MATING,
                        fitness_func=fitness_func,
-                       sol_per_pop=10,
-                       num_genes= 55, # Length of solution array
-                       parent_selection_type='rws',
-                       crossover_type='uniform',
-                       mutation_type='random',
-                       mutation_by_replacement=True,
-                       random_mutation_min_val=-1,
-                       random_mutation_max_val=1,
-                       mutation_percent_genes=20,
-                       on_generation=gen_print_weights,
-                       gene_space = (
-                            [{'low': -1, 'high': 1}] * 52 + # limit range of genes/mutations
-                            [
-                                {'low': 0.8, 'high': 0.99}, # gamma
-                                {'low': 0.001, 'high': 0.2}, # alpha
-                                {'low': 0.0, 'high': 1.0} # epsilon
-                            ]
-                        )
+                       sol_per_pop=SOL_PER_POP,
+                       num_genes= NUM_GENES, # Length of solution array
+                       parent_selection_type=PARENT_SELECTION_TYPE,
+                       crossover_type=CROSSOVER_TYPE,
+                       mutation_type=MUTATION_TYPE,
+                       mutation_by_replacement=MUTATION_BY_REPLACEMENT,
+                       random_mutation_min_val=RANDOM_MUTATION_MIN_VAL,
+                       random_mutation_max_val=RANDOM_MUTATION_MAX_VAL,
+                       mutation_percent_genes=MUTATATION_PERCENT_GENES,
+                       on_generation=on_gen,
+                       gene_space = GENE_SPACE
                        )
 
 ga_instance.run()
@@ -191,4 +202,11 @@ print(f'epsilon:{final_epsilon}')
 print(f'Final fitness:{final_solution_fitness}')
 
 # See how the ultimate lifeform performs.
-function_approximation(final_solution, learning=True, render=True)
+function_approximation(final_solution, learning=True, render=False)
+
+# Plot best fitness vs generation count
+plt.figure(figsize=(10, 6))
+plt.plot(learning_gen_count, np.cumsum(learning_fitness))
+plt.xlabel("# of generations")
+plt.ylabel("fitness")
+plt.show()
