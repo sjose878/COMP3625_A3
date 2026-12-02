@@ -14,11 +14,12 @@ Create a function approximation agent, test the agent in GridWorld, record the r
     Chromosome is the weights + bias of a linear model (policy) and learning parameters (hardware)
     [[weights + bias for up], [weights + bias for down], [weights + bias for left], [weights + bias for right], gamma, alpha, epsilon ] 
     solution length = (4*13) + 3 = 55
+:param: learning: If set to true, agent will be trained in GridWorld and obtain a learned policy. Otherwise, it will use the inital policy for all runs.
 :param render: If set to true, renders visuals of the agent in GridWorld. Does not render if set to false.
 
 :return sum reward: the reward the agent is able to achieve through its lifetime.
 """
-def functionApproximation(solution, render):
+def functionApproximation(solution, learning, render):
     learning_params = solution[-3:]
     # weights and bias for the 4 directions
     linear_model = solution[0:52].reshape(4,13)
@@ -28,7 +29,7 @@ def functionApproximation(solution, render):
                   state_includes_location=False, 
                   state_includes_sensory=True,  # this agent has features describing the state
                   randomize_each_trial=False,
-                  wall_probability=0.2,
+                  wall_probability=0.1,
                   hazard_probability=0.1
                   )
     features = world.reset()
@@ -72,20 +73,22 @@ def functionApproximation(solution, render):
         # For plotting
         if (render):
             epoch_count.append(epoch) # Save computer memory if not rendering
-        
-        new_feature_vector = np.array(list(new_features.values()) + [1])
 
-        # update weights
-        best_Q_new_features = weights.dot(new_feature_vector).max()
-        Q_for_executed_action = action_utilities[action]
-        # Reward prediction error = experienced value - estimated value
-        rpe = (reward + gamma * best_Q_new_features) - Q_for_executed_action
-        # Tune weights to minimize square-RPE
-        weights.loc[action] += alpha * rpe * feature_vector
+        # update weights (policy)
+        if (learning):
+            new_feature_vector = np.array(list(new_features.values()) + [1])
+        
+            best_Q_new_features = weights.dot(new_feature_vector).max()
+            Q_for_executed_action = action_utilities[action]
+            # Reward prediction error = experienced value - estimated value
+            rpe = (reward + gamma * best_Q_new_features) - Q_for_executed_action
+            # Tune weights to minimize square-RPE
+            weights.loc[action] += alpha * rpe * feature_vector
 
         # View the agent late into its life
         if (render and epoch > (EPOCHS * 0.90)):
             world.render()
+
     # Visualize agent getting better at navigating
     if (render):
         plt.figure(figsize=(10, 6))
@@ -93,7 +96,7 @@ def functionApproximation(solution, render):
         plt.xlabel("# of epochs")
         plt.ylabel("reward")
         plt.show()
-
+    # return reward obtained during agent's lifetme.
     return np.sum(all_reward)
 
        
@@ -108,7 +111,7 @@ Fitness function for genetic algorhithm
 """
 def fitness_func(ga_instance, solution, solution_idx):
     # reward is fitness
-    reward = functionApproximation(solution, render=False)
+    reward = functionApproximation(solution, learning=True, render=False)
     # Note: GA maximizes fitness
     return reward
 
@@ -119,8 +122,8 @@ def generationPrintWeights(ga_instance):
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
     weights = solution[0:52].reshape(4,13)
 
-    print(f'Generation: {ga_instance.generations_completed}\n Fitness: {solution_fitness}')
-    print(f'Weights')
+    print(f'Generation: {ga_instance.generations_completed}\nFitness: {solution_fitness}')
+    print(f'Weights:')
     print(f'goal_up (up): {weights[0][2]}, hazard_up (up): {weights[0][1]}, goal_down (down): {weights[1][8]}, hazard_down (down): {weights[1][7]}, goal_left (left): {weights[2][11]}, hazard_left (left): {weights[2][10]}, goal_right (right): {weights[3][5]}, hazard_right (right): {weights[3][4]}')
     print(f'\n')
 
@@ -128,7 +131,7 @@ def generationPrintWeights(ga_instance):
 rng = np.random.default_rng()
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=5,
+ga_instance = pygad.GA(num_generations=10,
                        num_parents_mating= 5,
                        fitness_func=fitness_func,
                        sol_per_pop=10,
@@ -163,4 +166,4 @@ print(f'epsilon:{final_epsilon}')
 print(f'Final fitness:{final_solution_fitness}')
 
 # See how the ultimate lifeform performs.
-functionApproximation(final_solution, render=True)
+functionApproximation(final_solution, learning=True, render=True)
