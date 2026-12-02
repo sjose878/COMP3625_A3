@@ -202,7 +202,8 @@ learning_fitness = []
 no_learning_gen_count = []
 no_learning_fitness = []
 
-# instantiate the PyGad GA object
+# instantiate the PyGad GA objects
+# the agents in this GA can learn to improve their policy.
 ga_learning = pygad.GA(num_generations=NUM_GENERATIONS,
                        num_parents_mating=NUM_PARENTS_MATING,
                        fitness_func=fitness_func_learning,
@@ -219,6 +220,7 @@ ga_learning = pygad.GA(num_generations=NUM_GENERATIONS,
                        gene_space = GENE_SPACE
                        )
 
+# the agents in this GA cannot learn. They can only inherit weights from GA.
 ga_no_learning = pygad.GA(num_generations=NUM_GENERATIONS,
                        num_parents_mating=NUM_PARENTS_MATING,
                        fitness_func=fitness_func_no_learning,
@@ -250,6 +252,7 @@ print(f'gamma:{learning_gamma}')
 print(f'alpha:{learning_alpha}')
 print(f'epsilon:{learning_epsilon}')
 print(f'fitness:{learning_solution_fitness}')
+
 print("\nOnly GA")
 print(f'solution: {no_learning_solution}')
 print(f'gamma:{no_learning_gamma}')
