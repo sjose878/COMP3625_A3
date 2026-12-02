@@ -1,6 +1,6 @@
 # Abstract
 
-Experiments to try:
+Experiments we could try:
 -Give agents 4 directions, 1 direction leads to the goal/hazard. Will a population of newly born agents from a late generation react to goal/hazard without training?       
 -Implement custom scenarios with a dictionary.
     Collect 2 populations: first generation agents with initial policies, final generation agents with initial policies.
@@ -13,7 +13,6 @@ Experiments to try:
 
     If we reject null hypothesis, then Baldwin effect is present. If fail to reject null hypothesis, then Baldwin effect is not present
 
-PRIORITY RN
 -Calculate the agents improvement from initial to learned policy. (reward before and after) If improvement shrinks over number of generations, Baldwin effect is present?
 
 Additional experiments that don't directly indicate the Baldwin effect

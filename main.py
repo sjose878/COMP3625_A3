@@ -15,7 +15,7 @@ Create a function approximation agent, test the agent in GridWorld, record the r
     [[weights + bias for up], [weights + bias for down], [weights + bias for left], [weights + bias for right], gamma, alpha, epsilon ] 
     solution length = (4*13) + 3 = 55
 :param: learning: If set to true, agent will be trained in GridWorld and obtain a learned policy. Otherwise, it will use the inital policy for all runs.
-:param render: If set to true, renders visuals of the agent in GridWorld. Does not render if set to false.
+:param render: If set to true, renders visuals of the agent in GridWorld. Does not render if set to false. The plot shown is how a specific agent does in a specifc world.
 
 :return sum reward: the reward the agent is able to achieve through its lifetime.
 """
@@ -131,13 +131,11 @@ def gen_print_weights(ga_instance):
 rng = np.random.default_rng()
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=10,
+ga_instance = pygad.GA(num_generations=5,
                        num_parents_mating= 5,
                        fitness_func=fitness_func,
                        sol_per_pop=10,
                        num_genes= 55, # Length of solution array
-                       init_range_low=-0,
-                       init_range_high=1,
                        parent_selection_type='rws',
                        crossover_type='uniform',
                        mutation_type='random',
