@@ -128,16 +128,30 @@ def function_approximation(solution, learning, render):
        
         
 """
-Fitness function for genetic algorhithm
+Fitness function for genetic algorhithm with learning agents,
 
 :param ga_instance: a reference to the GA object - this param is just to comply with PyGad's required function signature; you wont need it
 :param solution: the candidate solution to measure fitness for: linear models and learning parameters
 :param solution_idx: the index of this solution within the bigger population. You won't need to use this either.
 :return: the solution's fitness score
 """
-def fitness_func(ga_instance, solution, solution_idx):
+def fitness_func_learning(ga_instance, solution, solution_idx):
     # reward is fitness
     reward = function_approximation(solution, learning=True, render=False)
+    # Note: GA maximizes fitness
+    return reward
+
+"""
+Fitness function for genetic algorhithm with non-learning agents,
+
+:param ga_instance: a reference to the GA object - this param is just to comply with PyGad's required function signature; you wont need it
+:param solution: the candidate solution to measure fitness for: linear models and learning parameters
+:param solution_idx: the index of this solution within the bigger population. You won't need to use this either.
+:return: the solution's fitness score
+"""
+def fitness_func_no_learning(ga_instance, solution, solution_idx):
+    # reward is fitness
+    reward = function_approximation(solution, learning=False, render=False)
     # Note: GA maximizes fitness
     return reward
 
@@ -145,8 +159,7 @@ def fitness_func(ga_instance, solution, solution_idx):
 Wrapper function for GA on_generation
 """
 def on_gen(ga_intance):
-    record_gen_fitness(ga_intance)
-    gen_print_weights(ga_intance)
+    return
 
 """
 For each generation, print the current best solution weights for the actions
@@ -161,13 +174,24 @@ def gen_print_weights(ga_instance):
     print(f'\n')
 
 """
-Save the best fitness per generation. This is for plotting fitness vs generation.
+Save the best fitness per generation. This is for plotting fitness vs generation of GA + learning
 """
-def record_gen_fitness(ga_instance):
+def record_gen_fitness_learning(ga_instance):
+    print(f'GA + Learning generation: {ga_instance.generations_completed}')
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
     learning_gen_count.append(ga_instance.generations_completed)
     learning_fitness.append(solution_fitness)
-    # also get man fitness?
+    # also get mean fitness?
+
+"""
+Save the best fitness per generation. This is for plotting fitness vs generation of GA with no learning
+"""
+def record_gen_fitness_no_learning(ga_instance):
+    print(f'Only GA generation: {ga_instance.generations_completed}')
+    solution, solution_fitness, solution_idx = ga_instance.best_solution()
+    no_learning_gen_count.append(ga_instance.generations_completed)
+    no_learning_fitness.append(solution_fitness)
+    # also get mean fitness?
 
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
@@ -181,7 +205,7 @@ no_learning_fitness = []
 # instantiate the PyGad GA object
 ga_learning = pygad.GA(num_generations=NUM_GENERATIONS,
                        num_parents_mating=NUM_PARENTS_MATING,
-                       fitness_func=fitness_func,
+                       fitness_func=fitness_func_learning,
                        sol_per_pop=SOL_PER_POP,
                        num_genes= NUM_GENES, # Length of solution array
                        parent_selection_type=PARENT_SELECTION_TYPE,
@@ -191,25 +215,54 @@ ga_learning = pygad.GA(num_generations=NUM_GENERATIONS,
                        random_mutation_min_val=RANDOM_MUTATION_MIN_VAL,
                        random_mutation_max_val=RANDOM_MUTATION_MAX_VAL,
                        mutation_percent_genes=MUTATATION_PERCENT_GENES,
-                       on_generation=on_gen,
+                       on_generation=record_gen_fitness_learning,
+                       gene_space = GENE_SPACE
+                       )
+
+ga_no_learning = pygad.GA(num_generations=NUM_GENERATIONS,
+                       num_parents_mating=NUM_PARENTS_MATING,
+                       fitness_func=fitness_func_no_learning,
+                       sol_per_pop=SOL_PER_POP,
+                       num_genes= NUM_GENES, # Length of solution array
+                       parent_selection_type=PARENT_SELECTION_TYPE,
+                       crossover_type=CROSSOVER_TYPE,
+                       mutation_type=MUTATION_TYPE,
+                       mutation_by_replacement=MUTATION_BY_REPLACEMENT,
+                       random_mutation_min_val=RANDOM_MUTATION_MIN_VAL,
+                       random_mutation_max_val=RANDOM_MUTATION_MAX_VAL,
+                       mutation_percent_genes=MUTATATION_PERCENT_GENES,
+                       on_generation=record_gen_fitness_no_learning,
                        gene_space = GENE_SPACE
                        )
 
 ga_learning.run()
 learning_solution, learning_solution_fitness, learning_solution_idx = ga_learning.best_solution()
 learning_gamma, learning_alpha, learning_epsilon = learning_solution[-3:]
+print("GA + Learning finished running")
+
+ga_no_learning.run()
+no_learning_solution, no_learning_solution_fitness, no_learning_solution_idx = ga_learning.best_solution()
+no_learning_gamma, no_learning_alpha, no_learning_epsilon = no_learning_solution[-3:]
+
 print("GA + Learning")
 print(f'solution: {learning_solution}')
 print(f'gamma:{learning_gamma}')
 print(f'alpha:{learning_alpha}')
 print(f'epsilon:{learning_epsilon}')
-print(f'learning fitness:{learning_solution_fitness}')
+print(f'fitness:{learning_solution_fitness}')
 print("\nOnly GA")
+print(f'solution: {no_learning_solution}')
+print(f'gamma:{no_learning_gamma}')
+print(f'alpha:{no_learning_alpha}')
+print(f'epsilon:{no_learning_epsilon}')
+print(f'fitness:{no_learning_solution_fitness}')
 
 # Plot best fitness vs generation count
 plt.figure(figsize=(10, 6))
 plt.plot(learning_gen_count, np.cumsum(learning_fitness),
-         color="red")
+         label='GA + learning', color="red")
+plt.plot(no_learning_gen_count, np.cumsum(no_learning_fitness),
+         label='GA alone', color='blue')
 plt.xlabel("# of generations")
 plt.ylabel("fitness")
 plt.legend()
