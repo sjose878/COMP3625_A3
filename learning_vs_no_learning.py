@@ -167,6 +167,7 @@ def record_gen_fitness(ga_instance):
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
     learning_gen_count.append(ga_instance.generations_completed)
     learning_fitness.append(solution_fitness)
+    # also get man fitness?
 
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
@@ -174,9 +175,11 @@ rng = np.random.default_rng()
 # For plotting learning GA's fitness vs gen count
 learning_gen_count = []
 learning_fitness = []
+no_learning_gen_count = []
+no_learning_fitness = []
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=NUM_GENERATIONS,
+ga_learning = pygad.GA(num_generations=NUM_GENERATIONS,
                        num_parents_mating=NUM_PARENTS_MATING,
                        fitness_func=fitness_func,
                        sol_per_pop=SOL_PER_POP,
@@ -192,21 +195,23 @@ ga_instance = pygad.GA(num_generations=NUM_GENERATIONS,
                        gene_space = GENE_SPACE
                        )
 
-ga_instance.run()
-final_solution, final_solution_fitness, final_solution_idx = ga_instance.best_solution()
-final_gamma, final_alpha, final_epsilon = final_solution[-3:]
-print(f'Final solution: {final_solution}')
-print(f'gamma:{final_gamma}')
-print(f'alpha:{final_alpha}')
-print(f'epsilon:{final_epsilon}')
-print(f'Final fitness:{final_solution_fitness}')
-
-# See how the ultimate lifeform performs.
-function_approximation(final_solution, learning=True, render=False)
+ga_learning.run()
+learning_solution, learning_solution_fitness, learning_solution_idx = ga_learning.best_solution()
+learning_gamma, learning_alpha, learning_epsilon = learning_solution[-3:]
+print("GA + Learning")
+print(f'solution: {learning_solution}')
+print(f'gamma:{learning_gamma}')
+print(f'alpha:{learning_alpha}')
+print(f'epsilon:{learning_epsilon}')
+print(f'learning fitness:{learning_solution_fitness}')
+print("\nOnly GA")
 
 # Plot best fitness vs generation count
 plt.figure(figsize=(10, 6))
-plt.plot(learning_gen_count, np.cumsum(learning_fitness))
+plt.plot(learning_gen_count, np.cumsum(learning_fitness),
+         color="red")
 plt.xlabel("# of generations")
 plt.ylabel("fitness")
+plt.legend()
+plt.title("Fitness vs. # of generations")
 plt.show()
