@@ -19,7 +19,7 @@ Create a function approximation agent, test the agent in GridWorld, record the r
 
 :return sum reward: the reward the agent is able to achieve through its lifetime.
 """
-def functionApproximation(solution, learning, render):
+def function_approximation(solution, learning, render):
     learning_params = solution[-3:]
     # weights and bias for the 4 directions
     linear_model = solution[0:52].reshape(4,13)
@@ -111,14 +111,14 @@ Fitness function for genetic algorhithm
 """
 def fitness_func(ga_instance, solution, solution_idx):
     # reward is fitness
-    reward = functionApproximation(solution, learning=True, render=False)
+    reward = function_approximation(solution, learning=True, render=False)
     # Note: GA maximizes fitness
     return reward
 
 """
 For each generation, print the current best solution weights for the actions
 """
-def generationPrintWeights(ga_instance):
+def gen_print_weights(ga_instance):
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
     weights = solution[0:52].reshape(4,13)
 
@@ -145,7 +145,7 @@ ga_instance = pygad.GA(num_generations=10,
                        random_mutation_min_val=-1,
                        random_mutation_max_val=1,
                        mutation_percent_genes=20,
-                       on_generation=generationPrintWeights,
+                       on_generation=gen_print_weights,
                        gene_space = (
                             [{'low': -1, 'high': 1}] * 52 + # limit range of genes/mutations
                             [
@@ -166,4 +166,4 @@ print(f'epsilon:{final_epsilon}')
 print(f'Final fitness:{final_solution_fitness}')
 
 # See how the ultimate lifeform performs.
-functionApproximation(final_solution, learning=True, render=True)
+function_approximation(final_solution, learning=True, render=True)
