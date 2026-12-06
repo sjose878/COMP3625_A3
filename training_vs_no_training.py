@@ -22,6 +22,7 @@ Create a function approximation agent, test the agent in GridWorld, record the r
 :param render: If set to true, renders visuals of the agent in GridWorld. Does not render if set to false. The plot shown is how a specific agent does in a specifc world.
 
 :return sum reward: the reward the agent is able to achieve through its lifetime.
+:return solution: the agent solution that was passed in initially.
 """
 def function_approximation(solution, learning, render):
     learning_params = solution[-3:]
@@ -101,7 +102,7 @@ def function_approximation(solution, learning, render):
         plt.ylabel("reward")
         plt.show()
     # return reward obtained during agent's lifetme.
-    return np.sum(all_reward)
+    return np.sum(all_reward), solution
 
        
         
@@ -115,7 +116,7 @@ Fitness function for genetic algorhithm
 """
 def fitness_func(ga_instance, solution, solution_idx):
     # reward is fitness
-    reward = function_approximation(solution, learning=True, render=False)
+    reward, _ = function_approximation(solution, learning=True, render=False)
     # Note: GA maximizes fitness
     return reward
 
@@ -170,10 +171,10 @@ ga_instance = pygad.GA(num_generations=5,
 ga_instance.run()
 final_solution, final_solution_fitness, final_solution_idx = ga_instance.best_solution()
 
-# Note: Maybe make # of epochs a passable parameter? Just have the solution do 1 epoch?
-# TODO: make function_approximation return solution
+# NOTE: Maybe make # of epochs a passable parameter? Just have the solution do 1 epoch?
+
 # Test the final agent with learning
-training_solution, training_solution_fitness, training_solution_idx = function_approximation(final_solution, learning=True, render=True)
+training_solution_fitness, training_solution = function_approximation(final_solution, learning=True, render=True)
 training_gamma, training_alpha, training_epsilon = training_solution[-3:]
 
 print(f'Training solution: {training_solution}')
@@ -183,7 +184,7 @@ print(f'Training epsilon:{training_epsilon}')
 print(f'Training fitness:{training_solution_fitness}')
 
 # Test the final agent without learning
-no_training_solution, no_training_solution_fitness, no_training_idx = function_approximation(final_solution, learning=False, render=True)
+no_training_solution_fitness, no_training_solution = function_approximation(final_solution, learning=False, render=True)
 no_training_gamma, no_training_alpha, no_training_epsilon = training_solution[-3:]
 
 print(f'No Training solution: {no_training_solution}')
