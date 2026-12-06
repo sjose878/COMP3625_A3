@@ -158,17 +158,26 @@ ga_instance = pygad.GA(num_generations=5,
                         )
                        )
 
+# Run the GA and get the final agent. Agents in GA have learning=True
 ga_instance.run()
 final_solution, final_solution_fitness, final_solution_idx = ga_instance.best_solution()
-final_gamma, final_alpha, final_epsilon = final_solution[-3:]
-print(f'Final solution: {final_solution}')
-print(f'gamma:{final_gamma}')
-print(f'alpha:{final_alpha}')
-print(f'epsilon:{final_epsilon}')
-print(f'Final fitness:{final_solution_fitness}')
 
 # Test the final agent with learning
-function_approximation(final_solution, learning=True, render=True)
+training_solution, training_solution_fitness, training_solution_idx = function_approximation(final_solution, learning=True, render=True)
+training_gamma, training_alpha, training_epsilon = training_solution[-3:]
+
+print(f'Training solution: {training_solution}')
+print(f'Training gamma:{training_gamma}')
+print(f'Training alpha:{training_alpha}')
+print(f'Training epsilon:{training_epsilon}')
+print(f'Training fitness:{training_solution_fitness}')
 
 # Test the final agent without learning
-function_approximation(final_solution, learning=False, render=True)
+no_training_solution, no_training_solution_fitness, no_training_idx = function_approximation(final_solution, learning=False, render=True)
+no_training_gamma, no_training_alpha, no_training_epsilon = training_solution[-3:]
+
+print(f'No Training solution: {no_training_solution}')
+print(f'No Training gamma:{no_training_gamma}')
+print(f'No Training alpha:{no_training_alpha}')
+print(f'No Training epsilon:{no_training_epsilon}')
+print(f'No Training fitness:{no_training_solution_fitness}')
