@@ -131,6 +131,14 @@ def gen_print_weights(ga_instance):
     print(f'goal_up (up): {weights[0][2]}, hazard_up (up): {weights[0][1]}, goal_down (down): {weights[1][8]}, hazard_down (down): {weights[1][7]}, goal_left (left): {weights[2][11]}, hazard_left (left): {weights[2][10]}, goal_right (right): {weights[3][5]}, hazard_right (right): {weights[3][4]}')
     print(f'\n')
 
+"""
+Print the weights of a solution/agent.
+"""
+def print_weights(solution):
+    weights = solution[0:52].reshape(4,13)
+    print(f'goal_up (up): {weights[0][2]}, hazard_up (up): {weights[0][1]}, goal_down (down): {weights[1][8]}, hazard_down (down): {weights[1][7]}, goal_left (left): {weights[2][11]}, hazard_left (left): {weights[2][10]}, goal_right (right): {weights[3][5]}, hazard_right (right): {weights[3][4]}')
+    print(f'\n')
+
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
 
@@ -162,6 +170,8 @@ ga_instance = pygad.GA(num_generations=5,
 ga_instance.run()
 final_solution, final_solution_fitness, final_solution_idx = ga_instance.best_solution()
 
+# Note: Maybe make # of epochs a passable parameter? Just have the solution do 1 epoch?
+# TODO: make function_approximation return solution
 # Test the final agent with learning
 training_solution, training_solution_fitness, training_solution_idx = function_approximation(final_solution, learning=True, render=True)
 training_gamma, training_alpha, training_epsilon = training_solution[-3:]
@@ -181,3 +191,10 @@ print(f'No Training gamma:{no_training_gamma}')
 print(f'No Training alpha:{no_training_alpha}')
 print(f'No Training epsilon:{no_training_epsilon}')
 print(f'No Training fitness:{no_training_solution_fitness}')
+
+# See the weights of the 2 agents.
+print("TRAINING")
+print_weights(training_solution)
+
+print("NO TRAINING")
+print_weights(no_training_solution)
