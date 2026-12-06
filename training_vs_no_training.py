@@ -167,5 +167,8 @@ print(f'alpha:{final_alpha}')
 print(f'epsilon:{final_epsilon}')
 print(f'Final fitness:{final_solution_fitness}')
 
-# See how the ultimate lifeform performs.
+# Test the final agent with learning
 function_approximation(final_solution, learning=True, render=True)
+
+# Test the final agent without learning
+function_approximation(final_solution, learning=False, render=True)
