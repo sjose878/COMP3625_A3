@@ -103,7 +103,7 @@ def function_approximation(solution, learning, render):
         plt.show()
 
     # Get updated solution
-    new_solution = weights.to_numpy()
+    new_solution = weights.to_numpy().flatten()
     np.append(new_solution, learning_params) # Append the learning parameters used
 
     # return reward obtained during agent's lifetme and the updated solution.
