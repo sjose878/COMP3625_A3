@@ -104,7 +104,7 @@ def function_approximation(solution, learning, render):
 
     # Get updated solution
     new_solution = weights.to_numpy().flatten()
-    np.append(new_solution, learning_params) # Append the learning parameters used
+    new_solution = np.append(new_solution, learning_params) # Append the learning parameters used
 
     # return reward obtained during agent's lifetme and the updated solution.
     return np.sum(all_reward), new_solution
@@ -149,12 +149,12 @@ def print_weights(solution):
 rng = np.random.default_rng()
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=5,
+ga_instance = pygad.GA(num_generations=20,
                        num_parents_mating= 5,
                        fitness_func=fitness_func,
-                       sol_per_pop=10,
+                       sol_per_pop=50,
                        num_genes= 55, # Length of solution array
-                       parent_selection_type='rws',
+                       parent_selection_type='tournament',
                        crossover_type='uniform',
                        mutation_type='random',
                        mutation_by_replacement=True,
@@ -172,6 +172,7 @@ ga_instance = pygad.GA(num_generations=5,
                         )
                        )
 
+print("Running code...")
 # Run the GA and get the final agent. Agents in GA have learning=True
 ga_instance.run()
 final_solution, final_solution_fitness, final_solution_idx = ga_instance.best_solution()
