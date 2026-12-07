@@ -25,13 +25,26 @@ def function_approximation(solution, learning, render):
     linear_model = solution[0:52].reshape(4,13)
 
     # instantiate the gridworld object
-    world = GridWorld(size=6, 
-                  state_includes_location=False, 
-                  state_includes_sensory=True,  # this agent has features describing the state
-                  randomize_each_trial=False,
-                  wall_probability=0.1,
-                  hazard_probability=0.1
-                  )
+    # world = GridWorld(size=6, 
+    #               state_includes_location=False, 
+    #               state_includes_sensory=True,  # this agent has features describing the state
+    #               randomize_each_trial=False,
+    #               wall_probability=0.1,
+    #               hazard_probability=0.1
+    #               )
+    world = GridWorld(size=5, 
+                state_includes_location=False, 
+                state_includes_sensory=True,  # this agent has features describing the state
+                randomize_each_trial=False,
+                wall_probability=0,
+                hazard_probability=0
+                )
+    # clear everything
+    world.grid[:] = None
+
+    # put goal to right of start
+    world.grid[0,4] = 'goal'
+
     features = world.reset()
 
     # create a matrix of weights for each feature and action
@@ -127,12 +140,14 @@ def gen_print_weights(ga_instance):
     print(f'Generation: {ga_instance.generations_completed}')
     print(f'Fitness (after learning): {solution_fitness}')
     print(f'Initial Weights:')
-    print(f'goal_up (up): {initial_weights[0][2]}, hazard_up (up): {initial_weights[0][1]}, goal_down (down): {initial_weights[1][8]}, hazard_down (down): {initial_weights[1][7]}, goal_left (left): {initial_weights[2][11]}, hazard_left (left): {initial_weights[2][10]}, goal_right (right): {initial_weights[3][5]}, hazard_right (right): {initial_weights[3][4]}')
+    #print(f'goal_up (up): {initial_weights[0][2]}, hazard_up (up): {initial_weights[0][1]}, goal_down (down): {initial_weights[1][8]}, hazard_down (down): {initial_weights[1][7]}, goal_left (left): {initial_weights[2][11]}, hazard_left (left): {initial_weights[2][10]}, goal_right (right): {initial_weights[3][5]}, hazard_right (right): {initial_weights[3][4]}')
+    print(f'Goal right initial (right): {initial_weights[3][5]:.2f} Goal right learned (right): {learned_weights[3][5]:.2f} Difference: {(learned_weights[3][5] - initial_weights[3][5]):.2f}')
+    print(f'Hazard right initial (up): {initial_weights[3][4]:.2f} Hazard right learned (right): {learned_weights[3][4]:.2f} Difference: {(learned_weights[3][4] - initial_weights[3][4]):.2f}')
     print(f'\n')
 
-    print(f'Learned Weights:')
-    print(f'goal_up (up): {learned_weights[0][2]}, hazard_up (up): {learned_weights[0][1]}, goal_down (down): {learned_weights[1][8]}, hazard_down (down): {learned_weights[1][7]}, goal_left (left): {learned_weights[2][11]}, hazard_left (left): {learned_weights[2][10]}, goal_right (right): {learned_weights[3][5]}, hazard_right (right): {learned_weights[3][4]}')
-    print(f'\n')
+    #print(f'Learned Weights:')
+    #print(f'goal_up (up): {learned_weights[0][2]}, hazard_up (up): {learned_weights[0][1]}, goal_down (down): {learned_weights[1][8]}, hazard_down (down): {learned_weights[1][7]}, goal_left (left): {learned_weights[2][11]}, hazard_left (left): {learned_weights[2][10]}, goal_right (right): {learned_weights[3][5]}, hazard_right (right): {learned_weights[3][4]}')
+    #print(f'\n')
 
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
