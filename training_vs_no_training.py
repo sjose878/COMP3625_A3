@@ -30,7 +30,7 @@ def function_approximation(solution, learning, render):
     linear_model = solution[0:52].reshape(4,13)
 
     # instantiate the gridworld object
-    world = GridWorld(size=6, 
+    world = GridWorld(size=5, 
                   state_includes_location=False, 
                   state_includes_sensory=True,  # this agent has features describing the state
                   randomize_each_trial=False,
@@ -76,7 +76,7 @@ def function_approximation(solution, learning, render):
         all_reward.append(reward)
 
         # For plotting
-        if (render):
+        if (render and epoch > (EPOCHS * 0.90)):
             epoch_count.append(epoch) # Save computer memory if not rendering
 
         # update weights (policy)
@@ -149,7 +149,7 @@ def print_weights(solution):
 rng = np.random.default_rng()
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=20,
+ga_instance = pygad.GA(num_generations=5,
                        num_parents_mating= 5,
                        fitness_func=fitness_func,
                        sol_per_pop=50,
@@ -193,7 +193,7 @@ print(f'Training fitness:{training_solution_fitness}')
 no_training_solution_fitness, no_training_solution = function_approximation(final_solution, learning=False, render=True)
 no_training_gamma, no_training_alpha, no_training_epsilon = training_solution[-3:]
 
-print(f'No Training solution: {no_training_solution}')
+print(f'\nNo Training solution: {no_training_solution}')
 print(f'No Training gamma:{no_training_gamma}')
 print(f'No Training alpha:{no_training_alpha}')
 print(f'No Training epsilon:{no_training_epsilon}')
