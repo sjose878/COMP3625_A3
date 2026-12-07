@@ -97,7 +97,7 @@ def function_approximation(solution, learning, render):
         plt.ylabel("reward")
         plt.show()
     # return reward obtained during agent's lifetme.
-    return np.sum(all_reward)
+    return np.sum(all_reward), weights.to_numpy()
 
        
         
@@ -111,7 +111,7 @@ Fitness function for genetic algorhithm
 """
 def fitness_func(ga_instance, solution, solution_idx):
     # reward is fitness
-    reward = function_approximation(solution, learning=True, render=False)
+    reward, __ = function_approximation(solution, learning=True, render=False)
     # Note: GA maximizes fitness
     return reward
 
@@ -120,21 +120,28 @@ For each generation, print the current best solution weights for the actions
 """
 def gen_print_weights(ga_instance):
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
-    weights = solution[0:52].reshape(4,13)
+    # initial_weights = solution[0:52].reshape(4,13)
+    initial_reward, initial_weights = function_approximation(solution,learning=False,render=False)
+    learned_reward, learned_weights = function_approximation(solution,learning=True,render=False)
 
-    print(f'Generation: {ga_instance.generations_completed}\nFitness: {solution_fitness}')
-    print(f'Weights:')
-    print(f'goal_up (up): {weights[0][2]}, hazard_up (up): {weights[0][1]}, goal_down (down): {weights[1][8]}, hazard_down (down): {weights[1][7]}, goal_left (left): {weights[2][11]}, hazard_left (left): {weights[2][10]}, goal_right (right): {weights[3][5]}, hazard_right (right): {weights[3][4]}')
+    print(f'Generation: {ga_instance.generations_completed}')
+    print(f'Fitness (after learning): {solution_fitness}')
+    print(f'Initial Weights:')
+    print(f'goal_up (up): {initial_weights[0][2]}, hazard_up (up): {initial_weights[0][1]}, goal_down (down): {initial_weights[1][8]}, hazard_down (down): {initial_weights[1][7]}, goal_left (left): {initial_weights[2][11]}, hazard_left (left): {initial_weights[2][10]}, goal_right (right): {initial_weights[3][5]}, hazard_right (right): {initial_weights[3][4]}')
+    print(f'\n')
+
+    print(f'Learned Weights:')
+    print(f'goal_up (up): {learned_weights[0][2]}, hazard_up (up): {learned_weights[0][1]}, goal_down (down): {learned_weights[1][8]}, hazard_down (down): {learned_weights[1][7]}, goal_left (left): {learned_weights[2][11]}, hazard_left (left): {learned_weights[2][10]}, goal_right (right): {learned_weights[3][5]}, hazard_right (right): {learned_weights[3][4]}')
     print(f'\n')
 
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
 
 # instantiate the PyGad GA object
-ga_instance = pygad.GA(num_generations=5,
+ga_instance = pygad.GA(num_generations=50,
                        num_parents_mating= 5,
                        fitness_func=fitness_func,
-                       sol_per_pop=10,
+                       sol_per_pop=20,
                        num_genes= 55, # Length of solution array
                        parent_selection_type='rws',
                        crossover_type='uniform',
