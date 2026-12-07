@@ -22,7 +22,7 @@ Create a function approximation agent, test the agent in GridWorld, record the r
 :param render: If set to true, renders visuals of the agent in GridWorld. Does not render if set to false. The plot shown is how a specific agent does in a specifc world.
 
 :return sum reward: the reward the agent is able to achieve through its lifetime.
-:return solution: the agent solution that was passed in initially.
+:return solution: the agent solution
 """
 def function_approximation(solution, learning, render):
     learning_params = solution[-3:]
@@ -101,8 +101,13 @@ def function_approximation(solution, learning, render):
         plt.xlabel("# of epochs")
         plt.ylabel("reward")
         plt.show()
-    # return reward obtained during agent's lifetme.
-    return np.sum(all_reward), solution
+
+    # Get updated solution
+    new_solution = weights.to_numpy()
+    np.append(new_solution, learning_params) # Append the learning parameters used
+
+    # return reward obtained during agent's lifetme and the updated solution.
+    return np.sum(all_reward), new_solution
 
        
         
@@ -194,7 +199,7 @@ print(f'No Training epsilon:{no_training_epsilon}')
 print(f'No Training fitness:{no_training_solution_fitness}')
 
 # See the weights of the 2 agents.
-print("TRAINING")
+print("\nTRAINING")
 print_weights(training_solution)
 
 print("NO TRAINING")
