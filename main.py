@@ -124,7 +124,8 @@ Fitness function for genetic algorhithm
 """
 def fitness_func(ga_instance, solution, solution_idx):
     # reward is fitness
-    reward, __ = function_approximation(solution, learning=True, render=False)
+    reward, weights = function_approximation(solution, learning=True, render=False)
+
     # Note: GA maximizes fitness
     return reward
 
@@ -133,21 +134,20 @@ For each generation, print the current best solution weights for the actions
 """
 def gen_print_weights(ga_instance):
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
-    # initial_weights = solution[0:52].reshape(4,13)
-    initial_reward, initial_weights = function_approximation(solution,learning=False,render=False)
-    learned_reward, learned_weights = function_approximation(solution,learning=True,render=False)
+    initial_weights = solution[0:52].reshape(4,13)
+    __, learned_weights = function_approximation(solution,learning=True,render=False)
 
     print(f'Generation: {ga_instance.generations_completed}')
-    print(f'Fitness (after learning): {solution_fitness}')
-    #print(f'Initial Weights:')
-    #print(f'goal_up (up): {initial_weights[0][2]}, hazard_up (up): {initial_weights[0][1]}, goal_down (down): {initial_weights[1][8]}, hazard_down (down): {initial_weights[1][7]}, goal_left (left): {initial_weights[2][11]}, hazard_left (left): {initial_weights[2][10]}, goal_right (right): {initial_weights[3][5]}, hazard_right (right): {initial_weights[3][4]}')
-    print(f'Goal right initial (right): {initial_weights[3][5]:.2f} Goal right learned (right): {learned_weights[3][5]:.2f} Difference: {(learned_weights[3][5] - initial_weights[3][5]):.2f}')
+    print(f'GA Fitness (after learning): {solution_fitness}')
+    print(f'Initial Weights:\n')
+    print(f'goal_up (up): {initial_weights[0][2]:.2f}, hazard_up (up): {initial_weights[0][1]:.2f},\n goal_down (down): {initial_weights[1][8]:.2f}, hazard_down (down): {initial_weights[1][7]:.2f},\n goal_left (left): {initial_weights[2][11]:.2f}, hazard_left (left): {initial_weights[2][10]:.2f},\n goal_right (right): {initial_weights[3][5]:.2f}, hazard_right (right): {initial_weights[3][4]:.2f}')
+    #print(f'Goal right initial (right): {initial_weights[3][5]:.2f} Goal right learned (right): {learned_weights[3][5]:.2f} Difference: {(learned_weights[3][5] - initial_weights[3][5]):.2f}')
     #print(f'Hazard right initial (right): {initial_weights[3][4]:.2f} Hazard right learned (right): {learned_weights[3][4]:.2f} Difference: {(learned_weights[3][4] - initial_weights[3][4]):.2f}')
     print(f'\n')
 
-    #print(f'Learned Weights:')
-    #print(f'goal_up (up): {learned_weights[0][2]}, hazard_up (up): {learned_weights[0][1]}, goal_down (down): {learned_weights[1][8]}, hazard_down (down): {learned_weights[1][7]}, goal_left (left): {learned_weights[2][11]}, hazard_left (left): {learned_weights[2][10]}, goal_right (right): {learned_weights[3][5]}, hazard_right (right): {learned_weights[3][4]}')
-    #print(f'\n')
+    print(f'Learned Weights:')
+    print(f'goal_up (up): {learned_weights[0][2]:.2f}, hazard_up (up): {learned_weights[0][1]:.2f},\n goal_down (down): {learned_weights[1][8]:.2f}, hazard_down (down): {learned_weights[1][7]:.2f},\n goal_left (left): {learned_weights[2][11]:.2f}, hazard_left (left): {learned_weights[2][10]:.2f},\n goal_right (right): {learned_weights[3][5]:.2f}, hazard_right (right): {learned_weights[3][4]:.2f}')
+    print(f'\n')
 
 # "MAIN FUNCTION"
 rng = np.random.default_rng()
