@@ -1,20 +1,15 @@
 # Abstract
+The Baldwin effect suggests that behaviours gained from learning can eventually become instinctive through evolution. This assignment investigated whether this effect could be observed by examining if behaviours from reinforcement learning could be encoded into genomes through genetic algorithms
 
-Experiments we could try:
--Give agents 4 directions, 1 direction leads to the goal/hazard. Will a population of newly born agents from a late generation react to goal/hazard without training?       
--Implement custom scenarios with a dictionary.
-    Collect 2 populations: first generation agents with initial policies, final generation agents with initial policies.
+When examining how our base agents navigated through simple and complex environments for 50-generation runs in main.py, we discovered that in a simple environment the same weight values would be consistently learned each generation. However, the learned value did not become encoded into the initial value, so the Baldwin effect was not observed. The more complex environment exhibited partial Baldwin effect behaviour. Some initial weights moved slightly closer to the learned weight values, suggesting that they were partially encoded into the genome, but this pattern was not consistent across all weights or runs. Because of this, the evidence is not conclusive enough to prove that the Baldwin effect is present for the complex environment.
 
-    Put the populations of agents in a scenario where there is a goal/hazard to their left. Get the average weights for that scenario.
-     
-    Hypothesis test: compare the weights of the 2 populations: First gen and final gen.
-    Null hypothesis: First gen mean = final gen mean.
-    Alt hypothesis: First gen mean < last gen mean.
+![Simple vs. Complex environment](figures/simple_vs_complex/simple%20vs.%20complex%20environment.png)
+Before and after weights
+In learning_vs_no_learning.py, a genetic algorithm with agents that can learn during its lifetime is compared to a genetic algorithm with agents that cannot learn. Both genetic algorithms have the same parameters and were run for the same number of generations. The cumulative fitness of each generation’s best solution was plotted.
+![GA + Learning vs. GA alone](figures/learning_vs_no_learning/Figure_1.png)
+Plot of cumulative fitness vs number of generations for both genetic algorithms
+The cumulative fitness of the learning algorithm consistently stays ahead of the no-learning algorithm. While it seems that evolution alone can eventually reach the performance of learning agents, it does not show that no-learning agents do not need learning. If the Baldwin effect was present, the gap between the two lines should shrink over time as the learning would be encapsulated in the no-learning algorithm’s solutions. However, there seems to be no sign of the Baldwin effect.
 
-    If we reject null hypothesis, then Baldwin effect is present. If fail to reject null hypothesis, then Baldwin effect is not present
+In training_vs_no_training.py, a genetic algorithm with learning is run and the best solution found is put through the fitness function twice: once with learning and once without learning. On most runs, the final solution is unable to gain any reward when it cannot learn. This indicates that the genome does not give the agents any built in instinct to get the reward. Rarely, the no-learning run can achieve reward, but not as much as the learning run. Since it is rare, it may be a result of the environment having favourable generation.
 
--Calculate the agents improvement from initial to learned policy. (reward before and after) If improvement shrinks over number of generations, Baldwin effect is present?
-
-Additional experiments that don't directly indicate the Baldwin effect
--Would a population of agents with learning and GA learn to get more rewards in a fewer number of generations than a population of agents that only use GA?
-
+Overall, each experiment did not produce conclusive evidence that behaviours from reinforcement learning were successfully encoded into genomes through genetic algorithms. Therefore, they did not conclusively demonstrate the Baldwin effect.
