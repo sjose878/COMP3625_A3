@@ -25,25 +25,25 @@ def function_approximation(solution, learning, render):
     linear_model = solution[0:52].reshape(4,13)
 
     # instantiate the gridworld object
-    # world = GridWorld(size=6, 
-    #               state_includes_location=False, 
-    #               state_includes_sensory=True,  # this agent has features describing the state
-    #               randomize_each_trial=False,
-    #               wall_probability=0.1,
-    #               hazard_probability=0.1
-    #               )
-    world = GridWorld(size=5, 
-                state_includes_location=False, 
-                state_includes_sensory=True,  # this agent has features describing the state
-                randomize_each_trial=False,
-                wall_probability=0,
-                hazard_probability=0
-                )
+    world = GridWorld(size=6, 
+                  state_includes_location=False, 
+                  state_includes_sensory=True,  # this agent has features describing the state
+                  randomize_each_trial=False,
+                  wall_probability=0.1,
+                  hazard_probability=0.1
+                  )
+    # world = GridWorld(size=5, 
+    #             state_includes_location=False, 
+    #             state_includes_sensory=True,  # this agent has features describing the state
+    #             randomize_each_trial=False,
+    #             wall_probability=0,
+    #             hazard_probability=0
+    #             )
     # clear everything
-    world.grid[:] = None
+    #world.grid[:] = None
 
     # put goal to right of start
-    world.grid[0,4] = 'goal'
+    #world.grid[0,4] = 'goal'
 
     features = world.reset()
 
