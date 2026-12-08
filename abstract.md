@@ -3,7 +3,7 @@ The Baldwin effect suggests that behaviours gained from learning can eventually 
 
 When examining how our base agents navigated through simple and complex environments for 50-generation runs in main.py, we discovered that in a simple environment the same weight values would be consistently learned each generation. However, the learned value did not become encoded into the initial value, so the Baldwin effect was not observed. The more complex environment exhibited partial Baldwin effect behaviour. Some initial weights moved slightly closer to the learned weight values, suggesting that they were partially encoded into the genome, but this pattern was not consistent across all weights or runs. Because of this, the evidence is not conclusive enough to prove that the Baldwin effect is present for the complex environment.
 
-![Simple vs. Complex environment](figures/simple_vs_complex/simple%20vs.%20complex%20environment.png)
+![Simple vs. Complex environment](figures/simple_vs_complex/simple%20vs.%20complex%20environment.png)<br>
 Weights before and after learning<br>
 In learning_vs_no_learning.py, a genetic algorithm with agents that can learn during its lifetime is compared to a genetic algorithm with agents that cannot learn. Both genetic algorithms have the same parameters and were run for the same number of generations. The cumulative fitness of each generation’s best solution was plotted.
 ![GA + Learning vs. GA alone](figures/learning_vs_no_learning/Figure_1.png)
