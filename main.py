@@ -139,7 +139,7 @@ def gen_print_weights(ga_instance):
 
     print(f'Generation: {ga_instance.generations_completed}')
     print(f'GA Fitness (after learning): {solution_fitness}')
-    print(f'Initial Weights:\n')
+    print(f'Initial Weights:')
     print(f'goal_up (up): {initial_weights[0][2]:.2f}, hazard_up (up): {initial_weights[0][1]:.2f},\n goal_down (down): {initial_weights[1][8]:.2f}, hazard_down (down): {initial_weights[1][7]:.2f},\n goal_left (left): {initial_weights[2][11]:.2f}, hazard_left (left): {initial_weights[2][10]:.2f},\n goal_right (right): {initial_weights[3][5]:.2f}, hazard_right (right): {initial_weights[3][4]:.2f}')
     #print(f'Goal right initial (right): {initial_weights[3][5]:.2f} Goal right learned (right): {learned_weights[3][5]:.2f} Difference: {(learned_weights[3][5] - initial_weights[3][5]):.2f}')
     #print(f'Hazard right initial (right): {initial_weights[3][4]:.2f} Hazard right learned (right): {learned_weights[3][4]:.2f} Difference: {(learned_weights[3][4] - initial_weights[3][4]):.2f}')
