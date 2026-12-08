@@ -130,7 +130,7 @@ def fitness_func(ga_instance, solution, solution_idx):
     return reward
 
 """
-For each generation, print the current best solution weights for the actions
+For each generation, print the current best solution weights and the initial for the actions
 """
 def gen_print_weights(ga_instance):
     solution, solution_fitness, solution_idx = ga_instance.best_solution()
