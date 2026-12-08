@@ -76,7 +76,7 @@ def function_approximation(solution, learning, render):
         all_reward.append(reward)
 
         # For plotting
-        if (render and epoch > (EPOCHS * 0.90)):
+        if (render):
             epoch_count.append(epoch) # Save computer memory if not rendering
 
         # update weights (policy)
